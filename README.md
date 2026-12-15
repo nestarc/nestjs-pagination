@@ -8,6 +8,8 @@
 
 Prisma cursor & offset pagination for NestJS with filtering, sorting, search, and Swagger auto-documentation.
 
+[Configure the NestJS module](https://nestarc.dev/packages/pagination/installation) or [build a paginated users endpoint](https://nestarc.dev/guide/pagination-quick-start) with offset and cursor queries.
+
 ## Features
 
 - **Offset + cursor** pagination in a single API
