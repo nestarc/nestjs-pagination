@@ -1,6 +1,6 @@
 {
   "name": "@nestarc/pagination",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "Prisma cursor & offset pagination for NestJS with filtering, sorting, search, and Swagger auto-documentation",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -33,11 +33,12 @@
     "test:cov": "jest --coverage",
     "test:prisma7:types": "npm run prisma:generate && tsc -p tsconfig.prisma7.json",
     "test:integration": "npm run build && npm run prisma:generate && tsx benchmarks/prisma7-smoke.ts",
+    "test:nest12": "npm run build && node test/nest12/run.mjs",
     "test:prisma7:smoke": "npm run test:integration"
   },
   "peerDependencies": {
-    "@nestjs/common": "^10.0.0 || ^11.0.0",
-    "@nestjs/core": "^10.0.0 || ^11.0.0",
+    "@nestjs/common": "^10.0.0 || ^11.0.0 || ^12.0.1",
+    "@nestjs/core": "^10.0.0 || ^11.0.0 || ^12.0.1",
     "@prisma/client": "^5.0.0 || ^6.0.0 || ^7.0.0",
     "reflect-metadata": "^0.1.13 || ^0.2.0",
     "rxjs": "^7.0.0"

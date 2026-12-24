@@ -2,7 +2,7 @@ const packageJson = require('../../package.json');
 
 describe('package metadata', () => {
   it('publishes discoverability links for npm', () => {
-    expect(packageJson.version).toBe('0.3.2');
+    expect(packageJson.version).toBe('0.4.0');
     expect(packageJson.repository).toEqual({
       type: 'git',
       url: 'git+https://github.com/nestarc/nestjs-pagination.git',
@@ -11,6 +11,10 @@ describe('package metadata', () => {
     expect(packageJson.bugs).toEqual({
       url: 'https://github.com/nestarc/nestjs-pagination/issues',
     });
+  });
+
+  it.each(['@nestjs/common', '@nestjs/core'])('keeps Nest 10–12 peers for %s', (name) => {
+    expect(packageJson.peerDependencies[name]).toBe('^10.0.0 || ^11.0.0 || ^12.0.1');
   });
 
   it('declares Prisma 7 compatibility while retaining Prisma 5 and 6 peers', () => {

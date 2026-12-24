@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.4.0] - 2026-12-24
+
+### Upgrading
+
+- In a custom `countQuery`, use `delegate.count({ where })` for a numeric total. If you need field-level counts, use your typed Prisma client directly and return a number from the callback.
+
+### Fixed
+
+- Accept Prisma `$extends` model delegates in `paginate()` and `PaginateService`. The count callback receives a numeric `count({ where })` signature that excludes aggregate field selections.
+
+### Added
+
+- Accept NestJS `^12.0.1` for `@nestjs/common` and `@nestjs/core` while keeping the existing NestJS 10 and 11 ranges.
+- Test the packed package on Node.js 24 with NestJS 12.0.1 and 12.7.6, strict NodeNext declarations, Prisma 7, PostgreSQL and Swagger 12.
+
 ## [0.3.2] - 2026-10-27
 
 ### Fixed

@@ -24,6 +24,12 @@ Prisma cursor & offset pagination for NestJS with filtering, sorting, search, an
 - **Prisma 7-first** compatibility, with Prisma 5 and 6 retained in the peer range
 - Compatible with `@nestarc/tenancy` (RLS) and `@nestarc/soft-delete` via Prisma extension chain
 
+## Upgrading to 0.4.0
+
+Version 0.4.0 adds NestJS 12 support and accepts Prisma `$extends` model delegates in both `paginate()` and `PaginateService`. NestJS 10 and 11 remain supported.
+
+If you use a custom `countQuery`, call `delegate.count({ where })` for a numeric total. The callback's delegate type now requires `where` and excludes `select`. For field-level counts, use your typed Prisma client directly and return a number from the callback.
+
 ## Upgrading to 0.3.2
 
 Version 0.3.2 fixes offset navigation with `countStrategy: 'none'`. It checks one extra matching row to populate `links.next`, returns at most the configured limit, and continues to omit totals without running a count query.
@@ -51,6 +57,12 @@ npm install @nestarc/pagination
 ```
 
 Peer dependencies: `@nestjs/common`, `@nestjs/core`, `@prisma/client` 5/6/7, `reflect-metadata`, `rxjs`
+
+**NestJS 12.** Use `^12.0.1` for both `@nestjs/common` and `@nestjs/core`
+and a matching HTTP adapter version. For the [NestJS 12 example](https://github.com/nestarc/nestjs-pagination/blob/v0.4.0/test/nest12/app/check.ts),
+set TypeScript `module` and `moduleResolution` to `NodeNext` and enable
+`experimentalDecorators` and `emitDecoratorMetadata`. Install `@nestjs/swagger` 12
+if you use the OpenAPI decorators.
 
 Prisma 7 is the primary generated-client and CI target. Prisma 5 and 6 remain accepted peer versions for existing applications.
 
@@ -489,6 +501,21 @@ The default connection is `postgresql://test:test@localhost:5434/pagination_test
 The suite exercises forward and backward keyset navigation with tied values and mixed sort directions, first/last page boundaries, filtered exact and custom totals, extra sort columns, selected fields, deleted cursor rows, and Nest module defaults and endpoint overrides. It also checks offset navigation without counts, including filtered results and terminal or empty pages. CI runs it with Prisma 7 on Node.js 20, 22, and 24. `npm run test:prisma7:smoke` remains an alias for the integration suite.
 
 `test:integration` builds the package and generates the Prisma client before running the database scenarios. Run `npm test -- --runInBand` for unit tests and `npm run test:prisma7:types` for generated-client type compatibility. When finished with the local test database, run `docker compose down`.
+
+### NestJS 12 package check
+
+With the test database running, use Node.js 24 and npm to check the packed tarball:
+
+```bash
+DATABASE_URL=postgresql://test:test@localhost:5434/pagination_test npm run test:nest12
+```
+
+The check installs the tarball with strict peer resolution in two temporary apps
+using NestJS 12.0.1 and 12.7.6, Prisma 7.10.1 and Swagger 12.2.0. It compiles
+the ESM apps with strict TypeScript settings, checks the generated OpenAPI document,
+and follows filtered keyset links forward and backward over HTTP using a Prisma
+`$extends` client. Custom counts use `delegate.count({ where })` for numeric totals.
+Each app uses its own temporary PostgreSQL schema.
 
 ## Error Handling
 
