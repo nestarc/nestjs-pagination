@@ -50,6 +50,10 @@ jobs:
       - name: PostgreSQL pagination integration tests
         run: npm run test:integration
 
+      - name: Check the packed package in NestJS 12 apps
+        if: matrix.node-version == 24
+        run: npm run test:nest12
+
       - name: Test with coverage
         run: npm test -- --coverage --runInBand
 

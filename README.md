@@ -52,6 +52,13 @@ npm install @nestarc/pagination
 
 Peer dependencies: `@nestjs/common`, `@nestjs/core`, `@prisma/client` 5/6/7, `reflect-metadata`, `rxjs`
 
+**NestJS 12 (unreleased).** The published 0.3.2 package accepts NestJS 10 and 11.
+This branch also accepts `^12.0.1` for both `@nestjs/common` and `@nestjs/core`.
+Use matching Nest framework and HTTP adapter versions. For the [NestJS 12 example](test/nest12/app/check.ts),
+set TypeScript `module` and `moduleResolution` to `NodeNext` and enable
+`experimentalDecorators` and `emitDecoratorMetadata`. Install `@nestjs/swagger` 12
+if you use the OpenAPI decorators.
+
 Prisma 7 is the primary generated-client and CI target. Prisma 5 and 6 remain accepted peer versions for existing applications.
 
 ### 1. Register the module
@@ -489,6 +496,20 @@ The default connection is `postgresql://test:test@localhost:5434/pagination_test
 The suite exercises forward and backward keyset navigation with tied values and mixed sort directions, first/last page boundaries, filtered exact and custom totals, extra sort columns, selected fields, deleted cursor rows, and Nest module defaults and endpoint overrides. It also checks offset navigation without counts, including filtered results and terminal or empty pages. CI runs it with Prisma 7 on Node.js 20, 22, and 24. `npm run test:prisma7:smoke` remains an alias for the integration suite.
 
 `test:integration` builds the package and generates the Prisma client before running the database scenarios. Run `npm test -- --runInBand` for unit tests and `npm run test:prisma7:types` for generated-client type compatibility. When finished with the local test database, run `docker compose down`.
+
+### NestJS 12 package check
+
+With the test database running, use Node.js 24 and npm to check the packed tarball:
+
+```bash
+DATABASE_URL=postgresql://test:test@localhost:5434/pagination_test npm run test:nest12
+```
+
+The check installs the tarball with strict peer resolution in two temporary apps
+using NestJS 12.0.1 and 12.7.6, Prisma 7.10.1 and Swagger 12.2.0. It compiles
+the ESM apps with strict TypeScript settings, checks the generated OpenAPI document,
+and follows filtered keyset links forward and backward over HTTP. Each app
+uses its own temporary PostgreSQL schema.
 
 ## Error Handling
 
