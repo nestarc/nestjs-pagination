@@ -3,7 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { PAGINATION_MODULE_OPTIONS } from './pagination.constants';
 import { PaginationModuleOptions } from './interfaces/pagination-options.interface';
 import { PaginateQuery } from './interfaces/paginate-query.interface';
-import { PaginateConfig } from './interfaces/paginate-config.interface';
+import { PaginateConfig, PaginateDelegate } from './interfaces/paginate-config.interface';
 import { Paginated, CursorPaginated } from './interfaces/paginated.interface';
 import { paginate } from './paginate';
 import { PAGINATE_DEFAULTS_KEY, PaginateDefaultsOptions } from './decorators/paginate-defaults.decorator';
@@ -19,7 +19,7 @@ export class PaginateService {
 
   async paginate<T>(
     query: PaginateQuery,
-    delegate: { findMany: (args: any) => Promise<T[]>; count: (args: any) => Promise<number> },
+    delegate: PaginateDelegate<T>,
     config: PaginateConfig<T>,
     handler?: Function,
   ): Promise<Paginated<T> | CursorPaginated<T>> {

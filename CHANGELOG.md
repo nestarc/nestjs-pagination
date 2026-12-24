@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- Accept Prisma `$extends` model delegates in `paginate()` and `PaginateService`. The count callback receives a numeric `count({ where })` signature that excludes aggregate field selections.
+
 ### Added
 
 - Accept NestJS `^12.0.1` for `@nestjs/common` and `@nestjs/core` while keeping the existing NestJS 10 and 11 ranges.

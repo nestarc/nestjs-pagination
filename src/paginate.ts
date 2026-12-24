@@ -1,5 +1,10 @@
 import { PaginateQuery } from './interfaces/paginate-query.interface';
-import { CountStrategy, PaginateConfig } from './interfaces/paginate-config.interface';
+import {
+  CountDelegate,
+  CountStrategy,
+  PaginateConfig,
+  PaginateDelegate,
+} from './interfaces/paginate-config.interface';
 import { Paginated, CursorPaginated } from './interfaces/paginated.interface';
 import { SortOrder } from './interfaces/filter-operator.type';
 import { InvalidCursorError } from './errors/invalid-cursor.error';
@@ -24,7 +29,7 @@ import {
 
 export async function paginate<T>(
   query: PaginateQuery,
-  delegate: { findMany: (args: any) => Promise<T[]>; count: (args: any) => Promise<number> },
+  delegate: PaginateDelegate<T>,
   config: PaginateConfig<T>,
 ): Promise<Paginated<T> | CursorPaginated<T>> {
   const isCursorMode =
@@ -41,7 +46,7 @@ export async function paginate<T>(
 
 async function paginateOffset<T>(
   query: PaginateQuery,
-  delegate: { findMany: (args: any) => Promise<T[]>; count: (args: any) => Promise<number> },
+  delegate: PaginateDelegate<T>,
   config: PaginateConfig<T>,
 ): Promise<Paginated<T>> {
   const limit = resolveLimit(query.limit, config);
@@ -95,7 +100,7 @@ async function paginateOffset<T>(
 
 async function paginateCursor<T>(
   query: PaginateQuery,
-  delegate: { findMany: (args: any) => Promise<T[]>; count: (args: any) => Promise<number> },
+  delegate: PaginateDelegate<T>,
   config: PaginateConfig<T>,
 ): Promise<CursorPaginated<T>> {
   if (query.after !== undefined && query.before !== undefined) {
@@ -351,7 +356,7 @@ function resolveCountStrategy<T>(
 async function runCount<T>(
   strategy: CountStrategy,
   where: Record<string, any>,
-  delegate: { count: (args: any) => Promise<number> },
+  delegate: CountDelegate,
   query: PaginateQuery,
   config: PaginateConfig<T>,
 ): Promise<number | undefined> {

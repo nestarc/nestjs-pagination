@@ -508,8 +508,9 @@ DATABASE_URL=postgresql://test:test@localhost:5434/pagination_test npm run test:
 The check installs the tarball with strict peer resolution in two temporary apps
 using NestJS 12.0.1 and 12.7.6, Prisma 7.10.1 and Swagger 12.2.0. It compiles
 the ESM apps with strict TypeScript settings, checks the generated OpenAPI document,
-and follows filtered keyset links forward and backward over HTTP. Each app
-uses its own temporary PostgreSQL schema.
+and follows filtered keyset links forward and backward over HTTP using a Prisma
+`$extends` client. Custom counts use `delegate.count({ where })` for numeric totals.
+Each app uses its own temporary PostgreSQL schema.
 
 ## Error Handling
 

@@ -8,6 +8,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import {
   ApiCursorPaginatedResponse,
   type CursorPaginated,
+  paginate,
   Paginate,
   type PaginateQuery,
   PaginateService,
@@ -19,6 +20,17 @@ import { PrismaClient, type Item } from './generated/client.js';
 const schema = `pagination_${randomUUID().replaceAll('-', '')}`;
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }, { schema }),
+});
+let counts = 0;
+const extended = prisma.$extends({
+  query: {
+    item: {
+      count({ args, query }) {
+        counts++;
+        return query(args);
+      },
+    },
+  },
 });
 
 class ItemDto {
@@ -34,7 +46,7 @@ class ItemsController {
   @Get()
   @ApiCursorPaginatedResponse(ItemDto, { filterableColumns: { category: ['$eq'] } })
   list(@Paginate() query: PaginateQuery) {
-    return this.pages.paginate<Item>(query, prisma.item, {
+    return this.pages.paginate<Item>(query, extended.item, {
       paginationType: 'cursor',
       cursorStrategy: 'keyset',
       cursorColumns: ['id'],
@@ -82,11 +94,19 @@ try {
   const first = await read(path + '?limit=20&filter.category=$eq:a');
   assert.deepEqual(first.data.map(item => item.id), [0, 2]);
   assert.equal(first.meta.totalItems, 3);
+  assert.equal(counts, 1);
   const last = await read(first.links.next);
   assert.deepEqual(last.data.map(item => item.id), [4]);
   assert.equal(last.links.next, null);
   assert.deepEqual((await read(last.links.previous)).data, first.data);
   assert.equal((await fetch(base + path + '?filter.id=$eq:1')).status, 400);
+  const offset = await paginate<Item>({ path }, extended.item, {
+    sortableColumns: ['id'],
+    where: { category: 'b' },
+    countStrategy: 'custom',
+    countQuery: ({ where, delegate }) => delegate.count({ where }),
+  });
+  assert.equal(offset.meta.totalItems, 2);
   console.log('PASS Nest 12 HTTP, Swagger, Prisma filters, limits and cursor round trip');
 } finally {
   try {

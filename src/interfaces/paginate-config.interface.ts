@@ -5,6 +5,15 @@ import { CursorPayload } from '../cursor/cursor.encoder';
 export type CountStrategy = 'exact' | 'none' | 'custom';
 export type CursorStrategy = 'prisma' | 'keyset';
 
+export interface CountDelegate {
+  // Omit field selection so extended Prisma clients return a numeric total.
+  count: (args: { where: Record<string, unknown>; select?: never }) => Promise<number>;
+}
+
+export interface PaginateDelegate<T> extends CountDelegate {
+  findMany: (args: any) => Promise<T[]>;
+}
+
 export interface PaginateConfig<T = any> {
   sortableColumns: (keyof T & string)[];
 
@@ -42,7 +51,7 @@ export interface PaginateConfig<T = any> {
   countStrategy?: CountStrategy;
   countQuery?: (args: {
     where: Record<string, any>;
-    delegate: { count: (args: any) => Promise<number> };
+    delegate: CountDelegate;
     query: PaginateQuery;
     config: PaginateConfig<T>;
   }) => Promise<number>;
