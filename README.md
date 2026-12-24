@@ -24,6 +24,12 @@ Prisma cursor & offset pagination for NestJS with filtering, sorting, search, an
 - **Prisma 7-first** compatibility, with Prisma 5 and 6 retained in the peer range
 - Compatible with `@nestarc/tenancy` (RLS) and `@nestarc/soft-delete` via Prisma extension chain
 
+## Upgrading to 0.4.0
+
+Version 0.4.0 adds NestJS 12 support and accepts Prisma `$extends` model delegates in both `paginate()` and `PaginateService`. NestJS 10 and 11 remain supported.
+
+If you use a custom `countQuery`, call `delegate.count({ where })` for a numeric total. The callback's delegate type now requires `where` and excludes `select`. For field-level counts, use your typed Prisma client directly and return a number from the callback.
+
 ## Upgrading to 0.3.2
 
 Version 0.3.2 fixes offset navigation with `countStrategy: 'none'`. It checks one extra matching row to populate `links.next`, returns at most the configured limit, and continues to omit totals without running a count query.
@@ -52,9 +58,8 @@ npm install @nestarc/pagination
 
 Peer dependencies: `@nestjs/common`, `@nestjs/core`, `@prisma/client` 5/6/7, `reflect-metadata`, `rxjs`
 
-**NestJS 12 (unreleased).** The published 0.3.2 package accepts NestJS 10 and 11.
-This branch also accepts `^12.0.1` for both `@nestjs/common` and `@nestjs/core`.
-Use matching Nest framework and HTTP adapter versions. For the [NestJS 12 example](test/nest12/app/check.ts),
+**NestJS 12.** Use `^12.0.1` for both `@nestjs/common` and `@nestjs/core`
+and a matching HTTP adapter version. For the [NestJS 12 example](https://github.com/nestarc/nestjs-pagination/blob/v0.4.0/test/nest12/app/check.ts),
 set TypeScript `module` and `moduleResolution` to `NodeNext` and enable
 `experimentalDecorators` and `emitDecoratorMetadata`. Install `@nestjs/swagger` 12
 if you use the OpenAPI decorators.

@@ -1,6 +1,6 @@
 {
   "name": "@nestarc/pagination",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "Prisma cursor & offset pagination for NestJS with filtering, sorting, search, and Swagger auto-documentation",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

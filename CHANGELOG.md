@@ -2,7 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [0.4.0] - 2026-12-24
+
+### Upgrading
+
+- In a custom `countQuery`, use `delegate.count({ where })` for a numeric total. If you need field-level counts, use your typed Prisma client directly and return a number from the callback.
 
 ### Fixed
 
